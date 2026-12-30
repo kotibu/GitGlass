@@ -24,7 +24,18 @@ impl App {
                 "hash" => !hash.is_empty(),
                 _ => true,
             };
-        let hover=format!("{} {}   {}\n{}\n{}\n{}\nMay modify files, refs or remotes. Steps run in order, then refresh status and graph.",a.icon,a.label,a.shortcut,a.expand(&self.path,hash).map(draft).unwrap_or_else(|_|format!("{:?}",a.steps)),self.r.root.display(),ENV);
+        let commands = a
+            .expand(&self.path, hash)
+            .unwrap_or_else(|_| a.steps.iter().map(|v| v[1..].to_vec()).collect());
+        let hover = format!(
+            "{} {}   {}\n{}\n{}\n{}\nRuns in order, then refreshes status, files and graph.",
+            a.icon,
+            a.label,
+            a.shortcut,
+            explain(&commands),
+            self.r.root.display(),
+            ENV
+        );
         if ui
             .add_enabled(enabled, Button::new(&a.label))
             .on_hover_text(hover)
@@ -67,10 +78,17 @@ impl App {
                 ui.label("Commit template");
                 ui.text_edit_multiline(&mut self.settings.template);
                 ui.label(file("actions.gul").display().to_string());
+                let local=self.r.root.join(".gitglass/actions.gul");
+                if local.is_file(){
+                    if ui.button("Review repository GUL").clicked(){
+                        match std::fs::read_to_string(local){Ok(text)=>self.source=text,Err(e)=>self.message=e.to_string()}
+                    }
+                    ui.colored_label(Color32::GOLD,"Review all steps before trusting. Saving replaces global actions for all repositories.");
+                }
                 ScrollArea::both().max_height(340.).show(ui, |ui| {
                     ui.add(TextEdit::multiline(&mut self.source).code_editor())
                 });
-                if ui.button("Validate and save").clicked() {
+                if ui.button("Trust, validate and save globally").clicked() {
                     match parse(&self.source).and_then(|_| {
                         self.settings
                             .save()
@@ -127,11 +145,20 @@ impl App {
             let mut keep = true;
             let mut done = false;
             Window::new("Command X-Ray   /   git").open(&mut keep).default_width(550.).show(ctx,|ui|{
-ui.monospace(self.r.root.display().to_string());ui.label(ENV);ui.label("One JSON array per git invocation, in order");
-ui.add(TextEdit::multiline(&mut s).code_editor().desired_width(f32::INFINITY));
-ui.colored_label(Color32::GOLD,"Check arguments. Commands can overwrite files, rewrite history or publish changes. No automatic rollback.");
-if ui.add_enabled(!self.r.busy,Button::new("Confirm and run")).clicked(){match self.r.execute(&s){Ok(())=>{self.tab=0;self.bottom=true;done=true},Err(e)=>self.message=e}}
-});
+                ui.monospace(self.r.root.display().to_string());
+                ui.weak(ENV);
+                ui.separator();
+                ui.monospace(preview(&s));
+                ui.label("One JSON array per git invocation, in order");
+                ui.add(TextEdit::multiline(&mut s).code_editor().desired_width(f32::INFINITY));
+                ui.colored_label(Color32::GOLD,"Check arguments. Commands can overwrite files, rewrite history or publish changes. No automatic rollback.");
+                if ui.add_enabled(!self.r.busy,Button::new("Confirm and run")).clicked(){
+                    match self.r.execute(&s){
+                        Ok(())=>{self.tab=0;self.bottom=true;done=true}
+                        Err(e)=>self.message=e
+                    }
+                }
+            });
             if keep && !done {
                 self.cmd = Some(s)
             }

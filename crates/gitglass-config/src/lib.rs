@@ -3,6 +3,10 @@ use std::path::PathBuf;
 #[serde(default)]
 pub struct Settings {
     pub light: bool,
+    pub panel_rgb: Option<[u8; 3]>,
+    pub selection_rgb: Option<[u8; 3]>,
+    pub hide_side: bool,
+    pub hide_console: bool,
     pub repos: Vec<PathBuf>,
     pub shell: String,
     pub template: String,

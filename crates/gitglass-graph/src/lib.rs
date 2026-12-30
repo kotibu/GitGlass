@@ -33,13 +33,17 @@ pub fn parse(data: &str) -> Vec<Commit> {
             }
         }
         let mut edges = vec![];
+        let positions: std::collections::HashMap<_, _> = next
+            .iter()
+            .copied()
+            .enumerate()
+            .map(|(i, h)| (h, i))
+            .collect();
         for (i, h) in lanes.iter().enumerate() {
-            for (j, p) in next.iter().enumerate() {
-                if (i != lane && h == p)
-                    || (i == lane && parents.split_whitespace().any(|a| a == *p))
-                {
-                    edges.push((i, j))
-                }
+            if i == lane {
+                edges.extend(parents.split_whitespace().map(|p| (i, positions[p])))
+            } else if let Some(&j) = positions.get(h) {
+                edges.push((i, j))
             }
         }
         lanes = next;
@@ -57,4 +61,24 @@ pub fn parse(data: &str) -> Vec<Commit> {
         });
     }
     result
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn long_linear_history() {
+        use std::fmt::Write;
+        let mut input = String::new();
+        for i in 0..50000 {
+            writeln!(
+                input,
+                "{i:040x}\0{:040x}\0A\x002026-01-01\0\0title\0body\0",
+                i + 1
+            )
+            .unwrap();
+        }
+        let graph = parse(&input);
+        assert_eq!(graph.len(), 50000);
+        assert!(graph.iter().all(|c| c.lane == 0 && c.edges == [(0, 0)]));
+    }
 }

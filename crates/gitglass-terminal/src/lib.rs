@@ -69,3 +69,27 @@ impl Drop for Terminal {
         let _ = self.child.wait();
     }
 }
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+    #[test]
+    fn interactive_shell() {
+        let mut t = Terminal::open(Path::new("/tmp"), "/bin/sh").unwrap();
+        t.resize(18, 96);
+        t.send("printf '\\033[31m%s%s\\033[0m\\n' glass result\r")
+            .unwrap();
+        for _ in 0..100 {
+            if t.parser
+                .lock()
+                .unwrap()
+                .screen()
+                .contents()
+                .contains("glassresult")
+            {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(25));
+        }
+        panic!("No PTY response");
+    }
+}
