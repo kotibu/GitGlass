@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="408" viewBox="0 0 1120 408" font-family="DejaVu Sans, sans-serif">
+<defs>
+<radialGradient id="halo"><stop stop-color="#483885"/><stop offset="1" stop-color="#0b0e18"/></radialGradient>
+<linearGradient id="panel" x2="0.8" y2="1"><stop stop-color="#262d45"/><stop offset="1" stop-color="#101421"/></linearGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#ffffff" opacity=".14"/></pattern>
+</defs>
+<rect x="0" y="0" width="1120" height="408" rx="0" fill="#0b0e18" stroke="none" stroke-width="1"/>
+<ellipse cx="858" cy="205" rx="520" ry="420" fill="url(#halo)"/><rect x="488" y="0" width="632" height="408" rx="0" fill="url(#grid)" stroke="none" stroke-width="1"/>
+<rect x="55" y="51" width="36" height="36" rx="10" fill="#b5a2ff" stroke="none" stroke-width="1"/>
+<path d="M67 61V77 Q67 69 79 65" stroke="#141627" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="67" cy="61" r="3" fill="#15162a"/>
+<circle cx="67" cy="77" r="3" fill="#15162a"/>
+<circle cx="79" cy="65" r="3" fill="#15162a"/>
+<text x="107" y="75" font-size="16" fill="#b5a2ff" font-weight="700" letter-spacing="2" font-family="DejaVu Sans Mono, monospace">GIT CLIENT  /  ALPHA 01</text>
+<text x="48" y="196" font-size="106" fill="#fafbff" font-weight="700" letter-spacing="-6">GitGlass</text>
+<text x="56" y="260" font-size="32" fill="#b5a2ff" font-weight="700" letter-spacing="-0.9">Сначала команда.</text>
+<text x="56" y="302" font-size="32" fill="#b5a2ff" font-weight="700" letter-spacing="-0.9">Потом действие.</text>
+<text x="57" y="364" font-size="18" fill="#b3bdd2" font-weight="400" letter-spacing="1.3" font-family="DejaVu Sans Mono, monospace">GUI   /   TUI   /   GIT CLI</text>
+<g transform="translate(625 44) rotate(3 209 130)">
+<rect x="0" y="0" width="418" height="265" rx="17" fill="url(#panel)" stroke="#677493" stroke-width="1.5"/>
+<path d="M1 43H417" stroke="#444d66" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="22" cy="22" r="4.6" fill="#ffc48f"/>
+<circle cx="39" cy="22" r="4.6" fill="#b5a2ff"/>
+<circle cx="56" cy="22" r="4.6" fill="#7fe0bf"/>
+<text x="277" y="27" font-size="15" fill="#a8b4cf" font-weight="600" letter-spacing="2" font-family="DejaVu Sans Mono, monospace">HISTORY</text>
+<path d="M43 69V246" stroke="#7fe0bf" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M43 81C43 111 99 97 99 127V165Q99 183 74 190T43 220" stroke="#b5a2ff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="43" cy="78" r="10" fill="#7fe0bf"/>
+<circle cx="43" cy="78" r="5" fill="#141829"/>
+<text x="132" y="84" font-size="19" fill="#7fe0bf" font-weight="600" letter-spacing="0" font-family="DejaVu Sans Mono, monospace">HEAD → main</text>
+<circle cx="99" cy="123" r="10" fill="#b5a2ff"/>
+<circle cx="99" cy="123" r="5" fill="#141829"/>
+<text x="132" y="129" font-size="19" fill="#b5a2ff" font-weight="600" letter-spacing="0" font-family="DejaVu Sans Mono, monospace">feat / terminal</text>
+<circle cx="43" cy="157" r="10" fill="#85c9ff"/>
+<circle cx="43" cy="157" r="5" fill="#141829"/>
+<text x="132" y="163" font-size="19" fill="#85c9ff" font-weight="600" letter-spacing="0" font-family="DejaVu Sans Mono, monospace">v0.1.0-alpha.1</text>
+<circle cx="99" cy="166" r="10" fill="#b5a2ff"/>
+<circle cx="99" cy="166" r="5" fill="#141829"/>
+<circle cx="43" cy="216" r="10" fill="#7fe0bf"/>
+<circle cx="43" cy="216" r="5" fill="#141829"/>
+</g>
+<g transform="translate(567 244) rotate(-3 203 54)">
+<rect x="0" y="0" width="443" height="111" rx="14" fill="#0e1220" stroke="#8879cf" stroke-width="2"/>
+<text x="25" y="34" font-size="14" fill="#b5a2ff" font-weight="700" letter-spacing="2" font-family="DejaVu Sans Mono, monospace">COMMAND X-RAY</text>
+<text x="24" y="79" font-size="27" fill="#7fe0bf" font-weight="700" letter-spacing="0" font-family="DejaVu Sans Mono, monospace">$ </text>
+<text x="60" y="79" font-size="26" fill="#f6f7ff" font-weight="500" letter-spacing="0" font-family="DejaVu Sans Mono, monospace">git pull --ff-only</text>
+<rect x="369" y="56" width="11" height="26" rx="0" fill="#7fe0bf" stroke="none" stroke-width="1"/>
+</g>
+
+</svg>
