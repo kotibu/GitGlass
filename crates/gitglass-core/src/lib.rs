@@ -1,3 +1,5 @@
+mod preview;
+pub use preview::{explain, preview};
 mod worker;
 pub use gitglass_config::{file, Settings};
 pub use gitglass_git::{Change, Report};
@@ -27,6 +29,7 @@ pub fn describe(r: &Report) -> String {
     )
 }
 pub struct Repo {
+    pub files: Vec<String>,
     pub root: PathBuf,
     pub branch: String,
     pub changes: Vec<Change>,
@@ -39,15 +42,20 @@ pub struct Repo {
     changed: Option<Instant>,
 }
 impl Repo {
-    pub fn open(path: PathBuf) -> Self {
+    pub fn discover(path: PathBuf) -> PathBuf {
         let mut root = path.canonicalize().unwrap_or(path);
         if let Some(dir) = root.ancestors().find(|p| p.join(".git").exists()) {
             root = dir.to_owned()
         }
+        root
+    }
+    pub fn open(path: PathBuf) -> Self {
+        let root = Self::discover(path);
         let worker = Worker::new(root.clone());
         worker.submit(vec![]);
         Self {
             root,
+            files: vec![],
             worker,
             branch: String::new(),
             changes: vec![],
@@ -87,12 +95,15 @@ impl Repo {
     pub fn poll(&mut self) {
         while let Ok(e) = self.worker.rx.try_recv() {
             match e {
+                Event::Files(files) => self.files = files,
                 Event::Done => self.busy = false,
                 Event::Error(s) => self.output.push_str(&s),
                 Event::Snapshot(b, c, g) => {
                     self.branch = b;
                     self.changes = c;
-                    self.graph = g;
+                    if let Some(g) = g {
+                        self.graph = g
+                    }
                     self.generation += 1;
                 }
                 Event::Log(r, user) => {

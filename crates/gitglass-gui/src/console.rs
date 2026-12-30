@@ -56,6 +56,15 @@ impl App {
         });
         ui.separator();
         if self.tab == 0 {
+            if self.r.output.is_empty() {
+                if let Some(r) = self.r.history.front() {
+                    ui.monospace(format!(
+                        "{}   git {:?}   exit {:?}   {} ms",
+                        r.cwd, r.args, r.code, r.ms
+                    ));
+                }
+                ui.weak("Select a command in history to inspect its output. Double-click a commit to review git show.");
+            }
             ScrollArea::both().show(ui, |ui| {
                 ui.add(Label::new(RichText::new(&self.r.output).monospace()).selectable(true));
             });

@@ -100,3 +100,60 @@ fn gul_validation() {
     let a=parse(r#"button "a"{pre{run ["git","status"]} input "x"{type="select" options=["a","b"]} command=["git","show","${x}"] post{run ["git","log"]}}"#).unwrap();
     assert_eq!(a[0].expand("", "").unwrap()[1], ["show", "a"]);
 }
+#[test]
+fn external_changes_and_index() {
+    let d = init();
+    let mut r = Repo::open(d.path().into());
+    wait(&mut r);
+    std::fs::create_dir(d.path().join("nested")).unwrap();
+    std::fs::write(d.path().join("nested/example.txt"), "hi").unwrap();
+    let now = Instant::now();
+    while !r.files.iter().any(|s| s == "nested/example.txt") {
+        r.poll();
+        assert!(now.elapsed() < Duration::from_secs(8));
+        std::thread::sleep(Duration::from_millis(20))
+    }
+}
+#[test]
+fn conflict_and_resolution() {
+    let d = init();
+    let p = d.path();
+    let commit = |s: &str| {
+        std::fs::write(p.join("file"), s).unwrap();
+        git(p, &["add", "file"]);
+        git(p, &["commit", "-m", s])
+    };
+    commit("base");
+    git(p, &["switch", "-c", "topic"]);
+    commit("topic");
+    git(p, &["switch", "main"]);
+    commit("main");
+    let mut r = Repo::open(p.into());
+    wait(&mut r);
+    r.execute(r#"[["merge","topic"]]"#).unwrap();
+    wait(&mut r);
+    assert_eq!(r.changes[0].xy, "UU");
+    r.execute(
+        r#"[["checkout","--theirs","--","file"],["add","--","file"],["commit","--no-edit"]]"#,
+    )
+    .unwrap();
+    wait(&mut r);
+    assert_eq!(r.graph[0].parents.split_whitespace().count(), 2);
+    assert!(r.changes.is_empty());
+    assert_eq!(std::fs::read_to_string(p.join("file")).unwrap(), "topic");
+}
+#[test]
+fn linked_worktree() {
+    let d = init();
+    let other = tempfile::tempdir().unwrap();
+    let target = other.path().join("tree");
+    git(d.path(), &["commit", "--allow-empty", "-m", "base"]);
+    git(
+        d.path(),
+        &["worktree", "add", "-b", "other", target.to_str().unwrap()],
+    );
+    let mut r = Repo::open(target);
+    wait(&mut r);
+    assert!(r.branch.starts_with("other"));
+    assert_eq!(r.graph.len(), 1);
+}

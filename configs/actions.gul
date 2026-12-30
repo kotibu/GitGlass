@@ -42,3 +42,14 @@ button "Worktree" { input "directory" { required=true } command=["git", "worktre
 button "Modules" { command=["git", "submodule", "status"] }
 button "Update" { command=["git", "submodule", "update", "--init", "--recursive"] }
 button "Custom" { command=["git", "status", "--short"] }
+button "UnstageNew" { label="Unstage new file" context="path" command=["git","rm","--cached","--","${path}"] }
+button "StageAll" { label="Stage all" command=["git","add","-A"] }
+button "DeleteBranch" { label="Delete merged branch" input "branch" { required=true } command=["git","branch","-d","--","${branch}"] }
+button "RenameBranch" { label="Rename current branch" input "name" { required=true } command=["git","branch","-m","${name}"] }
+button "RemoveRemote" { label="Remove remote" input "name" { required=true } command=["git","remote","remove","${name}"] }
+button "DeleteTag" { label="Delete tag" input "tag" { required=true } command=["git","tag","-d","--","${tag}"] }
+button "RemoveWorktree" { label="Remove worktree" input "directory" { required=true } command=["git","worktree","remove","--","${directory}"] }
+button "MergeContinue" { label="Continue merge" command=["git","merge","--continue"] }
+button "PickContinue" { label="Continue cherry-pick" command=["git","cherry-pick","--continue"] }
+button "PickAbort" { label="Abort cherry-pick" command=["git","cherry-pick","--abort"] }
+button "Diagnostics" { label="Git diagnostics" steps { run ["git","version","--build-options"] run ["git","rev-parse","--git-dir","--show-toplevel"] run ["git","status"] } }

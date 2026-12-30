@@ -21,38 +21,43 @@ impl App {
         }
     }
     fn tree(&mut self, ui: &mut Ui, dir: PathBuf) {
-        let entries = self
+        let state = self
             .tree
             .entry(dir.clone())
-            .or_insert_with(|| {
-                let mut files: Vec<_> = std::fs::read_dir(dir)
-                    .into_iter()
-                    .flatten()
-                    .flatten()
-                    .filter(|e| e.file_name() != ".git")
-                    .map(|e| e.path())
-                    .collect();
-                files.sort();
-                files
-            })
-            .clone();
-        for p in entries {
+            .or_insert_with(|| Directory::load(dir));
+        state.poll();
+        let entries = match state {
+            Directory::Ready(entries) => entries.clone(),
+            Directory::Loading(_) => {
+                ui.spinner();
+                return;
+            }
+            Directory::Failed(e) => {
+                ui.colored_label(Color32::LIGHT_RED, e.as_str());
+                return;
+            }
+        };
+        for entry in entries.iter() {
+            let p = &entry.path;
             let name = p.file_name().unwrap().to_string_lossy();
             let rel = p
                 .strip_prefix(&self.r.root)
-                .unwrap_or(&p)
+                .unwrap_or(p)
                 .display()
                 .to_string();
-            if p.is_dir() && !p.is_symlink() {
-                let nested = p.join(".git").exists();
-                let res =
-                    CollapsingHeader::new(format!("{}{}", if nested { "◈ " } else { "" }, name))
-                        .id_salt(&p)
-                        .show(ui, |ui| self.tree(ui, p.clone()));
+            if entry.directory {
+                let nested = entry.repository;
+                let res = CollapsingHeader::new(format!(
+                    "{}{}",
+                    if nested { "[git] " } else { "" },
+                    name
+                ))
+                .id_salt(p)
+                .show(ui, |ui| self.tree(ui, p.clone()));
                 res.header_response.context_menu(|ui| {
                     self.path = rel;
                     if nested && ui.button("Open repository").clicked() {
-                        self.location = p.display().to_string();
+                        self.open(p.clone());
                         ui.close_menu()
                     }
                     self.menu(ui, "path")
@@ -70,7 +75,24 @@ impl App {
         ui.label(RichText::new("WORKING TREE").small().strong());
         ui.monospace(&self.path);
         ui.horizontal_wrapped(|ui| self.menu(ui, "path"));
+        if !self.search.is_empty() {
+            ui.label(format!("{} matching files", self.matches.len()));
+            ScrollArea::vertical().show_rows(ui, 23., self.matches.len(), |ui, range| {
+                for i in range {
+                    let Some(path) = self.matches.get(i).and_then(|n| self.r.files.get(*n)) else {
+                        continue;
+                    };
+                    let r = ui.selectable_label(&self.path == path, path);
+                    if r.clicked() || r.secondary_clicked() {
+                        self.path = path.clone()
+                    }
+                    r.context_menu(|ui| self.menu(ui, "path"));
+                }
+            });
+            return;
+        }
         ScrollArea::both().show(ui, |ui| {
+            ui.style_mut().wrap_mode = Some(TextWrapMode::Extend);
             for panel in self
                 .actions
                 .iter()
@@ -109,7 +131,9 @@ impl App {
                         response.context_menu(|ui| self.menu(ui, "path"));
                     }
                 });
-            ui.collapsing("Files", |ui| self.tree(ui, self.r.root.clone()));
+            CollapsingHeader::new("Files")
+                .default_open(true)
+                .show(ui, |ui| self.tree(ui, self.r.root.clone()));
         });
     }
     pub fn graph(&mut self, ui: &mut Ui) {
