@@ -1,0 +1,8 @@
+[package]
+name="gitglass-git"
+version="0.1.0"
+edition="2021"
+[dependencies]
+tokio={version="1",features=["rt-multi-thread","process","time","macros","sync"]}
+thiserror="2"
+tracing="0.1"
