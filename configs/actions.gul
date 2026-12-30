@@ -1,0 +1,44 @@
+button "pull" { label="Pull" command=["git","pull","--ff-only"] }
+button "commit" { label="Commit" shortcut="Ctrl+Enter" icon="git-commit"
+ input "message" { type="text" required=true }
+ command=["git","commit","-m","${message}"] enabled_when="staged_count > 0"
+ on_success=[refresh_status, refresh_graph] }
+button "push" { label="Push" command=["git","push"] }
+button "fetch" { label="Fetch" command=["git","fetch","--all"] }
+button "stash" { label="Stash" command=["git","stash","push"] }
+button "sync" { label="Sync" confirm=true steps { run ["git","fetch"] run ["git","pull","--ff-only"] run ["git","push"] } }
+button "Status" { command=["git", "status"] }
+button "Stage" { context="path" command=["git", "add", "--", "${path}"] }
+button "Unstage" { context="path" command=["git", "restore", "--staged", "--", "${path}"] }
+button "Diff" { context="path" command=["git", "diff", "--", "${path}"] }
+button "Index" { context="path" command=["git", "diff", "--cached", "--", "${path}"] }
+button "History" { context="path" command=["git", "log", "--oneline", "--", "${path}"] }
+button "Blame" { context="path" command=["git", "blame", "--", "${path}"] }
+button "Show" { context="hash" command=["git", "show", "${hash}"] }
+button "Pick" { context="hash" command=["git", "cherry-pick", "${hash}"] }
+button "Amend" { command=["git", "commit", "--amend", "--no-edit"] }
+button "Branches" { command=["git", "branch", "-avv"] }
+button "Create" { input "branch" { required=true } command=["git", "switch", "-c", "${branch}"] }
+button "Switch" { input "branch" { required=true } command=["git", "switch", "${branch}"] }
+button "Checkout" { context="hash" command=["git", "checkout", "--detach", "${hash}"] }
+button "Merge" { input "branch" { required=true } command=["git", "merge", "--no-edit", "${branch}"] }
+button "Rebase" { input "branch" { required=true } command=["git", "rebase", "${branch}"] }
+button "Continue" { command=["git", "rebase", "--continue"] }
+button "Abort" { command=["git", "rebase", "--abort"] }
+button "Ours" { context="path" command=["git", "checkout", "--ours", "--", "${path}"] }
+button "Theirs" { context="path" command=["git", "checkout", "--theirs", "--", "${path}"] }
+button "AbortMerge" { command=["git", "merge", "--abort"] }
+button "Tags" { command=["git", "tag", "-n"] }
+button "Tag" { input "name" { required=true } context="hash" command=["git", "tag", "${name}", "${hash}"] }
+button "Remotes" { command=["git", "remote", "-v"] }
+button "AddRemote" { input "name" { required=true } input "url" { required=true } command=["git", "remote", "add", "${name}", "${url}"] }
+button "Reflog" { command=["git", "reflog"] }
+button "Stashes" { command=["git", "stash", "list"] }
+button "Pop" { command=["git", "stash", "pop"] }
+button "Clone" { input "url" { required=true } command=["git", "clone", "--", "${url}"] }
+button "Init" { command=["git", "init"] }
+button "Worktrees" { command=["git", "worktree", "list"] }
+button "Worktree" { input "directory" { required=true } command=["git", "worktree", "add", "--", "${directory}"] }
+button "Modules" { command=["git", "submodule", "status"] }
+button "Update" { command=["git", "submodule", "update", "--init", "--recursive"] }
+button "Custom" { command=["git", "status", "--short"] }

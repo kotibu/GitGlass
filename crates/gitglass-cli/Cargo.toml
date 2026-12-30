@@ -1,0 +1,12 @@
+[package]
+name="gitglass-cli"
+version="0.1.0"
+edition="2021"
+[dependencies]
+gitglass-gui={path="../gitglass-gui"}
+gitglass-tui={path="../gitglass-tui"}
+tracing-subscriber="0.3"
+tracing="0.1"
+[[bin]]
+name="gitglass"
+path="src/main.rs"

@@ -1,0 +1,8 @@
+[package]
+name="gitglass-gui"
+version="0.1.0"
+edition="2021"
+[dependencies]
+gitglass-core={path="../gitglass-core"}
+gitglass-terminal={path="../gitglass-terminal"}
+eframe={version="0.31",default-features=false,features=["glow","default_fonts","x11","wayland","persistence"]}
