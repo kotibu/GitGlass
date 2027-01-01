@@ -3,12 +3,12 @@
   <br><br>
   <img src="assets/stack.svg" width="360" alt="Linux и Windows, Rust, egui, Ratatui, Git CLI, Command X-Ray, TOML и GUL">
   <p><strong>GitGlass</strong> — Git-клиент на Rust с графическим и терминальным интерфейсами.<br>Перед запуском вы видите команду, аргументы и рабочую папку. После запуска — вывод Git и код завершения.</p>
-  <h3><a href="https://github.com/kotibu/GitGlass/raw/a28aefefd3f27f8ba29031bfa87b47df2921e2ae/GitGlass-linux-x86_64.tar.gz">↓ Linux x86-64</a> &nbsp; · &nbsp; <a href="https://github.com/kotibu/GitGlass/raw/a28aefefd3f27f8ba29031bfa87b47df2921e2ae/GitGlass-windows-x86_64.zip">↓ Windows x64</a></h3>
-  <p><a href="https://github.com/kotibu/GitGlass/releases/tag/v0.1.0-alpha.1">Релиз и SHA-256</a> · <a href="#запуск">Запуск</a> · <a href="#клавиши-tui">Клавиши TUI</a> · <a href="#конфигурация">Настройка GUL</a> · <a href="DEVELOPMENT.md">Разработка</a></p>
+  <h3><a href="https://github.com/kotibu/GitGlass/releases/download/v0.1.0-alpha.2/GitGlass-linux-x86_64.tar.gz">↓ Linux x86-64</a> &nbsp; · &nbsp; <a href="https://github.com/kotibu/GitGlass/releases/download/v0.1.0-alpha.2/GitGlass-windows-x86_64.zip">↓ Windows x64</a></h3>
+  <p><a href="https://github.com/kotibu/GitGlass/releases/tag/v0.1.0-alpha.2">Релиз и SHA-256</a> · <a href="#запуск">Запуск</a> · <a href="#клавиши-tui">Клавиши TUI</a> · <a href="#конфигурация">Настройка GUL</a> · <a href="DEVELOPMENT.md">Разработка</a></p>
 </div>
 
 > [!IMPORTANT]
-> **0.1.0 Alpha 1** — предварительная версия. Нужен установленный Git в PATH. GUI и TUI проверены на Linux. Windows-сборка создана через MinGW, запуск в Windows пока не проверен.
+> **0.1.0 Alpha 2** — предварительная версия. Для GUI и TUI нужен Git в PATH. Архивы релиза собраны на нативных раннерах GitHub Actions для Windows и Linux.
 
 ## Что видно до запуска
 
@@ -32,7 +32,7 @@ git pull --ff-only
 
 ## Запуск
 
-Нужен современный Git в PATH. Для Linux GUI нужны X11 или Wayland и OpenGL. Бинарная сборка проверена на Debian 13 x86-64. Для Windows x64 установите Git for Windows. Для TUI используйте обычный терминал.
+Нужен современный Git в PATH. Для Linux GUI нужны X11 или Wayland и OpenGL. Сборка для Linux x86-64 подготовлена на Ubuntu 24.04. Для Windows x64 установите Git for Windows. Для TUI используйте обычный терминал.
 
 ```sh
 gitglass
@@ -41,7 +41,7 @@ gitglass tui .
 gitglass gui "/path/to/repository"
 ```
 
-Из каталога распакованного архива в Linux вызывайте `./gitglass`, в PowerShell используйте `.\gitglass.exe`. В GUI введите путь и нажмите Open. Если каталог пустой, откройте All actions и выберите Init или Clone. Для клонирования укажите URL и после завершения откройте созданный каталог.
+Распакуйте архив целиком. В Linux запустите `./gitglass`, в Windows откройте `Start-GitGlass.bat` или выполните `.\gitglass.exe` в PowerShell. В GUI введите путь и нажмите Open. Если каталог пустой, откройте All actions и выберите Init или Clone. Для клонирования укажите URL и после завершения откройте созданный каталог.
 
 ## Первый коммит и просмотр истории
 
